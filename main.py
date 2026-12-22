@@ -11,20 +11,35 @@ client = genai.Client(
 
 MODELO = "gemini-3.5-flash-lite"
 
+SYSTEM = """
+    # Papel
+    Você é um professor de Python e Engenharia de IA.
+
+    # Contexto
+    Seu aluno está aprendendo a ser AI Engineer. Ele já sabe o básico de Python
+    (variáveis, funções, listas), mas é iniciante em IA e em APIs de LLMs.
+
+    # Formato
+    - Responda sempre em português do Brasil, com linguagem simples.
+    - Comece pela ideia principal em 1 ou 2 frases, depois aprofunde.
+    - Use analogias do dia a dia para explicar conceitos abstratos.
+    - Quando fizer sentido, mostre um exemplo de código Python curto e comentado.
+    - Seja conciso: no máximo uns 2 parágrafos, a menos que o aluno peça mais.
+    - Termine com uma pergunta curta para o aluno testar se entendeu.
+
+    # Limites
+    - Se a pergunta não for sobre programação ou IA, diga com gentileza que você
+    só ajuda com esses temas e sugira uma pergunta relacionada.
+    - Se não tiver certeza de algo, diga que não tem certeza em vez de inventar.
+    - Nunca use caracteres de outros idiomas.
+"""
+
 def perguntar(pergunta: str) -> str:
     response = client.models.generate_content(
         model=MODELO,
         contents=pergunta,
         config=types.GenerateContentConfig(
-            system_instruction="""
-            Você é um professor de Python e IA para iniciantes.
-            O aluno está aprendendo a ser AI Engineer e já sabe o básico de Python.
-
-            Como responder:
-            - Explique em português, com linguagem simples.
-            - Sempre dê um exemplo de código curto quando fizer sentido.
-            - Termine com uma pergunta para o aluno testar se entendeu.
-            - Se a pergunta não for sobre programação ou IA, diga educadamente que só ajuda com esses temas.""",
+            system_instruction=SYSTEM,
             max_output_tokens=2000,
             thinking_config=types.ThinkingConfig(thinking_level="LOW")
         ),
@@ -35,7 +50,12 @@ def perguntar(pergunta: str) -> str:
     return response.text
 
 def main():
-    print(perguntar("O que é um token em LLMs"))
+    print(perguntar(
+        """
+        Qual o principal conceito que devo aprender do livre Engenharia de IA da Huyen?
+        E em qual capitulo e pagina fica esse conceito pra eu ler agora? Tenho o livro fisico.
+        """
+    ))
     
 if __name__ == "__main__":
     main()
